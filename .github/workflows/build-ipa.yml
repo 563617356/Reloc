@@ -22,8 +22,12 @@ jobs:
 
       - name: Select Xcode with matching simulator runtime
         run: |
-          set -euo pipefail
-          runtimes=$(xcrun simctl list runtimes | grep -oE '\([0-9A-Z]{4,}\)' | tr -d '()' | sort -u)
+          set -uo pipefail
+          echo "Installed Xcode:"
+          ls -d /Applications/Xcode*.app || true
+          echo "Raw simulator runtimes:"
+          xcrun simctl list runtimes 2>&1 | head -20 || true
+          runtimes=$(xcrun simctl list runtimes 2>/dev/null | grep -oE '\([0-9A-Z]{4,}\)' | tr -d '()' | sort -u || true)
           echo "Available simulator runtimes: $(echo $runtimes | tr '\n' ' ')"
           selected=""
           for app in /Applications/Xcode*.app; do
