@@ -24,6 +24,10 @@
 	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Reloc scans for a nearby iPhone running GPSBeacon and uses its live GPS coordinates as the location injection source.</string>
+	<key>NSBluetoothPeripheralUsageDescription</key>
+	<string>Reloc uses Bluetooth to receive live GPS coordinates from an iPhone running GPSBeacon.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>Used during location injection to keep Reloc active in the background and prevent system suspension from dropping the simulated location.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

@@ -56,6 +56,41 @@ struct ConfigurationView: View {
                 }
 
                 Section {
+                    Toggle(isOn: $viewModel.bleEnabled) {
+                        Label {
+                            Text(L10n.tr("settings.ble_source"))
+                        } icon: {
+                            SettingsIconBadge(systemName: "antenna.radiowaves.left.and.right", color: .blue)
+                        }
+                    }
+
+                    LabeledContent(L10n.tr("settings.ble_status")) {
+                        Text(bleStateText(viewModel.bleState))
+                            .monospacedDigit()
+                    }
+                    if let name = viewModel.bleDeviceName {
+                        LabeledContent(L10n.tr("settings.ble_device")) {
+                            Text(name)
+                        }
+                    }
+                    if viewModel.blePacketCount > 0 {
+                        LabeledContent(L10n.tr("settings.ble_packets")) {
+                            Text("\(viewModel.blePacketCount)")
+                                .monospacedDigit()
+                        }
+                    }
+                    if let error = viewModel.bleLastError {
+                        Text(error)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                } header: {
+                    Text(L10n.tr("settings.section.ble"))
+                } footer: {
+                    Text(L10n.tr("settings.ble_footer"))
+                }
+
+                Section {
                     Picker(selection: $viewModel.appLanguage) {
                         ForEach(AppLanguage.allCases) { lang in
                             Text(lang.title).tag(lang)
@@ -113,6 +148,19 @@ struct ConfigurationView: View {
             }
             .navigationTitle(L10n.tr("settings.title"))
             .navigationBarTitleDisplayMode(.inline)
+        }
+    }
+
+    private func bleStateText(_ state: BLESourceState) -> String {
+        switch state {
+        case .idle: return L10n.tr("ble.state.idle")
+        case .scanning: return L10n.tr("ble.state.scanning")
+        case .connecting: return L10n.tr("ble.state.connecting")
+        case .connected: return L10n.tr("ble.state.connected")
+        case .disconnected: return L10n.tr("ble.state.disconnected")
+        case .poweredOff: return L10n.tr("ble.state.powered_off")
+        case .unauthorized: return L10n.tr("ble.state.unauthorized")
+        case .unsupported: return L10n.tr("ble.state.unsupported")
         }
     }
 }

@@ -202,3 +202,19 @@
 "error.virtual.create_conn" = "系统未允许创建虚拟外设连接，请查看协议日志。";
 "error.virtual.create_endpoint" = "系统未允许创建或发布 iAP2 虚拟端点。";
 "error.virtual.no_detection" = "虚拟端点未返回 iAP2 检测响应。";
+
+/* 蓝牙 GPS 源 */
+"settings.section.ble" = "蓝牙 GPS 源";
+"settings.ble_source" = "使用 iPhone 的 GPS（蓝牙）";
+"settings.ble_status" = "状态";
+"settings.ble_device" = "信号源";
+"settings.ble_packets" = "已收包数";
+"settings.ble_footer" = "在 iPhone 上安装 GPSBeacon 并开始广播后，打开此开关。Reloc 会把 iPhone 的实时 GPS 作为注入目标。";
+"ble.state.idle" = "未开启";
+"ble.state.scanning" = "扫描中…";
+"ble.state.connecting" = "连接中…";
+"ble.state.connected" = "已连接";
+"ble.state.disconnected" = "已断开";
+"ble.state.powered_off" = "蓝牙已关闭";
+"ble.state.unauthorized" = "权限被拒绝";
+"ble.state.unsupported" = "不支持";

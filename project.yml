@@ -55,6 +55,8 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         NSLocationWhenInUseUsageDescription: Used during location injection to keep Reloc running in the background and trigger system Location Services subscription.
+        NSBluetoothAlwaysUsageDescription: Reloc scans for a nearby iPhone running GPSBeacon and uses its live GPS as the injection source.
+        NSBluetoothPeripheralUsageDescription: Reloc uses Bluetooth to receive live GPS coordinates from an iPhone running GPSBeacon.
         NSLocationAlwaysAndWhenInUseUsageDescription: Used during location injection to keep Reloc active in the background and prevent system suspension from dropping the simulated location.
         UIBackgroundModes:
           - location

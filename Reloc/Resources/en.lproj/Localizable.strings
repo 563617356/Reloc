@@ -202,3 +202,19 @@
 "error.virtual.create_conn" = "System denied creating virtual accessory connection. Check protocol logs.";
 "error.virtual.create_endpoint" = "System denied creating or publishing iAP2 virtual endpoint.";
 "error.virtual.no_detection" = "Virtual endpoint did not return iAP2 detection response.";
+
+/* Bluetooth GPS source */
+"settings.section.ble" = "Bluetooth GPS source";
+"settings.ble_source" = "Use iPhone GPS over Bluetooth";
+"settings.ble_status" = "Status";
+"settings.ble_device" = "Beacon";
+"settings.ble_packets" = "Packets received";
+"settings.ble_footer" = "Install GPSBeacon on an iPhone, start broadcasting, then turn this on. Reloc will use the iPhone's live GPS as the injection target.";
+"ble.state.idle" = "Off";
+"ble.state.scanning" = "Scanning…";
+"ble.state.connecting" = "Connecting…";
+"ble.state.connected" = "Connected";
+"ble.state.disconnected" = "Disconnected";
+"ble.state.powered_off" = "Bluetooth off";
+"ble.state.unauthorized" = "Permission denied";
+"ble.state.unsupported" = "Unsupported";

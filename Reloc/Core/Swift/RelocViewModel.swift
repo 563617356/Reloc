@@ -100,6 +100,17 @@ public final class RelocViewModel: ObservableObject {
     @Published public var events: [ProtocolEvent] = []
     @Published public var alertMessage: String?
 
+    // MARK: - Bluetooth GPS source (iPad <- iPhone beacon)
+    @Published public var bleEnabled = false {
+        didSet { bleSource.setEnabled(bleEnabled) }
+    }
+    @Published public private(set) var bleState: BLESourceState = .idle
+    @Published public private(set) var bleDeviceName: String?
+    @Published public private(set) var blePacketCount = 0
+    @Published public private(set) var bleLastPacketAt: Date?
+    @Published public private(set) var bleLastError: String?
+    private let bleSource = BLELocationSource()
+
     private var mfiSigner: RLMFiSigner?
     private var session: AccessoryLocationSession?
     private var lastKnownRealLocation: TargetLocation?
@@ -184,6 +195,37 @@ public final class RelocViewModel: ObservableObject {
                 self.isLocationReducedAccuracy = self.coreLocation.isReducedAccuracy
             }
             .store(in: &cancellables)
+
+        bleSource.onState = { [weak self] state, message in
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                self.bleState = state
+                self.bleLastError = message
+                self.bleDeviceName = self.bleSource.connectedName
+                if let detail = message {
+                    self.events.append(ProtocolEvent(
+                        name: "ble.state",
+                        detail: "{\"state\":\"\(state)\",\"detail\":\"\(detail.replacingOccurrences(of: "\"", with: "\\\""))\"}"
+                    ))
+                }
+            }
+        }
+        bleSource.onPacket = { [weak self] packet in
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                self.blePacketCount += 1
+                self.bleLastPacketAt = Date()
+                // Assigning targetLocation triggers didSet -> pushLocationToSession(),
+                // which is the existing hot-update path used by map pin updates.
+                self.targetLocation = TargetLocation(
+                    latitude: Double(packet.latitude),
+                    longitude: Double(packet.longitude),
+                    altitude: Double(packet.altitude),
+                    speedKnots: Double(packet.speedKnots),
+                    courseDegrees: Double(packet.courseDegrees)
+                )
+            }
+        }
 
         reverseGeocode(wgsLocation: targetLocation)
     }
