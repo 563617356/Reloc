@@ -62,7 +62,7 @@ public final class BLELocationSource: NSObject, CBCentralManagerDelegate, CBPeri
             state = .scanning
             onState?(.scanning, nil)
             central.scanForPeripherals(
-                withServices: [BLEGPSProtocol.serviceUUID],
+                withServices: [CBUUID(nsuuid: BLEGPSProtocol.serviceUUID)],
                 options: [CBCentralManagerScanOptionAllowDuplicatesKey: false]
             )
         case .poweredOff:
@@ -139,7 +139,7 @@ public final class BLELocationSource: NSObject, CBCentralManagerDelegate, CBPeri
             guard peripheral == self.peripheral else { return }
             self.state = .connected
             self.onState?(.connected, nil)
-            peripheral.discoverServices([BLEGPSProtocol.serviceUUID])
+            peripheral.discoverServices([CBUUID(nsuuid: BLEGPSProtocol.serviceUUID)])
         }
     }
 
@@ -183,14 +183,14 @@ public final class BLELocationSource: NSObject, CBCentralManagerDelegate, CBPeri
                 return
             }
             guard let service = peripheral.services?.first(where: {
-                $0.uuid == BLEGPSProtocol.serviceUUID
+                $0.uuid == CBUUID(nsuuid: BLEGPSProtocol.serviceUUID)
             }) else {
                 self.lastError = "GPS service not found on beacon."
                 self.onState?(.disconnected, self.lastError)
                 return
             }
             peripheral.discoverCharacteristics(
-                [BLEGPSProtocol.coordinateUUID],
+                [CBUUID(nsuuid: BLEGPSProtocol.coordinateUUID)],
                 for: service
             )
         }
@@ -208,7 +208,7 @@ public final class BLELocationSource: NSObject, CBCentralManagerDelegate, CBPeri
                 return
             }
             guard let characteristic = service.characteristics?.first(where: {
-                $0.uuid == BLEGPSProtocol.coordinateUUID
+                $0.uuid == CBUUID(nsuuid: BLEGPSProtocol.coordinateUUID)
             }) else {
                 self.lastError = "Coordinate characteristic not found."
                 self.onState?(.disconnected, self.lastError)
