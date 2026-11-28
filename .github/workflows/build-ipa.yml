@@ -1,0 +1,91 @@
+name: Build IPA
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_16.2.app || sudo xcode-select -s /Applications/Xcode_16.1.app
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Restore MFi credentials
+        env:
+          MFI_CERT_B64: ${{ secrets.MFI_CERT_P7B_B64 }}
+          MFI_KEY_B64: ${{ secrets.MFI_KEY_PK8_B64 }}
+        run: |
+          set -euo pipefail
+          if [ -z "${MFI_CERT_B64:-}" ] || [ -z "${MFI_KEY_B64:-}" ]; then
+            echo "::error::Missing MFI_CERT_P7B_B64 / MFI_KEY_PK8_B64 repository secrets."
+            exit 1
+          fi
+          mkdir -p Reloc/Resources/MFi
+          python3 - <<'PY'
+          import base64, os
+          for env, path in (
+              ("MFI_CERT_B64", "Reloc/Resources/MFi/certificate.p7b"),
+              ("MFI_KEY_B64", "Reloc/Resources/MFi/identity.pk8"),
+          ):
+              data = base64.b64decode(os.environ[env], validate=True)
+              if not data:
+                  raise SystemExit(f"{env} decoded to empty data")
+              with open(path, "wb") as f:
+                  f.write(data)
+              print(f"restored {path}: {len(data)} bytes")
+          PY
+          openssl pkcs7 -inform DER -in Reloc/Resources/MFi/certificate.p7b -print_certs -noout
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build unsigned app
+        run: |
+          set -euo pipefail
+          xcodebuild build \
+            -project Reloc.xcodeproj \
+            -scheme Reloc \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO
+
+      - name: Package IPA
+        run: |
+          set -euo pipefail
+          APP="build/DerivedData/Build/Products/Release-iphoneos/Reloc.app"
+          test -d "$APP"
+          test -f "$APP/MFi/certificate.p7b"
+          test -f "$APP/MFi/identity.pk8"
+          rm -rf build/Payload
+          mkdir -p build/Payload
+          ditto "$APP" build/Payload/Reloc.app
+          (cd build && zip -qr Reloc.ipa Payload)
+          ls -lh build/Reloc.ipa
+          shasum -a 256 build/Reloc.ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Reloc-unsigned-IPA
+          path: build/Reloc.ipa
+          retention-days: 30
+          if-no-files-found: error
