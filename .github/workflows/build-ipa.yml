@@ -7,7 +7,7 @@ on:
       - "v*"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -115,3 +115,21 @@ jobs:
           path: build/Reloc.ipa
           retention-days: 30
           if-no-files-found: error
+
+      - name: Publish IPA to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          repo="${{ github.repository }}"
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            tag="${{ github.ref_name }}"
+          else
+            tag="latest"
+          fi
+          if gh release view "$tag" --repo "$repo" >/dev/null 2>&1; then
+            gh release upload "$tag" build/Reloc.ipa --clobber --repo "$repo"
+          else
+            gh release create "$tag" build/Reloc.ipa --title "$tag" --generate-notes --repo "$repo"
+          fi
+          gh release view "$tag" --repo "$repo" --json tagName,url,assets
